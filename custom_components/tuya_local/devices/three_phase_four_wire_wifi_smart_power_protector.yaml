@@ -1,0 +1,350 @@
+name: Three-phase four-wire WIFI smart power protector
+products:
+  - id: three_phase_four_wire_wifi_smart_power_protector
+    manufacturer: Generic
+    model: Three-phase four-wire WIFI smart power protector
+entities:
+  - entity: switch
+    icon: "mdi:fuse"
+    name: Breaker
+    dps:
+      - id: 16
+        type: boolean
+        name: switch
+  - entity: sensor
+    class: energy
+    dps:
+      - id: 1
+        type: integer
+        name: sensor
+        unit: kWh
+        class: total_increasing
+        mapping:
+          - scale: 100
+  - entity: sensor
+    name: Phase A Voltage
+    class: voltage
+    category: diagnostic
+    dps:
+      - id: 6
+        type: base64
+        name: sensor
+        unit: V
+        class: measurement
+        mask: "FFFF0000000000000000"
+        optional: true
+        mapping:
+          - scale: 10
+  - entity: sensor
+    name: Phase A Current
+    class: current
+    category: diagnostic
+    dps:
+      - id: 6
+        type: base64
+        name: sensor
+        unit: A
+        class: measurement
+        mask: "0000FFFFFF0000000000"
+        optional: true
+        mapping:
+          - scale: 1000
+  - entity: sensor
+    name: Phase A Power
+    class: power
+    category: diagnostic
+    dps:
+      - id: 6
+        type: base64
+        name: sensor
+        unit: W
+        class: measurement
+        mask: "0000000000FFFFFF0000"
+        optional: true
+  - entity: sensor
+    name: Phase B Voltage
+    class: voltage
+    category: diagnostic
+    dps:
+      - id: 7
+        type: base64
+        name: sensor
+        unit: V
+        class: measurement
+        mask: "FFFF000000000000"
+        optional: true
+        mapping:
+          - scale: 10
+  - entity: sensor
+    name: Phase B Current
+    class: current
+    category: diagnostic
+    dps:
+      - id: 7
+        type: base64
+        name: sensor
+        unit: A
+        class: measurement
+        mask: "0000FFFFFF000000"
+        optional: true
+        mapping:
+          - scale: 1000
+  - entity: sensor
+    name: Phase B Power
+    class: power
+    category: diagnostic
+    dps:
+      - id: 7
+        type: base64
+        name: sensor
+        unit: W
+        class: measurement
+        mask: "0000000000FFFFFF"
+        optional: true
+  - entity: sensor
+    name: Phase C Voltage
+    class: voltage
+    category: diagnostic
+    dps:
+      - id: 8
+        type: base64
+        name: sensor
+        unit: V
+        class: measurement
+        mask: "FFFF000000000000"
+        optional: true
+        mapping:
+          - scale: 10
+  - entity: sensor
+    name: Phase C Current
+    class: current
+    category: diagnostic
+    dps:
+      - id: 8
+        type: base64
+        name: sensor
+        unit: A
+        class: measurement
+        mask: "0000FFFFFF000000"
+        optional: true
+        mapping:
+          - scale: 1000
+  - entity: sensor
+    name: Phase C Power
+    class: power
+    category: diagnostic
+    dps:
+      - id: 8
+        type: base64
+        name: sensor
+        unit: W
+        class: measurement
+        mask: "0000000000FFFFFF"
+        optional: true
+  - entity: sensor
+    name: Fault
+    icon: "mdi:alert-circle-outline"
+    category: diagnostic
+    dps:
+      - id: 9
+        type: bitfield
+        name: sensor
+        optional: true
+  - entity: switch
+    name: Prepayment Mode
+    icon: "mdi:cash-clock"
+    category: config
+    dps:
+      - id: 11
+        type: boolean
+        name: switch
+        optional: true
+  - entity: button
+    name: Clear Energy
+    icon: "mdi:restore"
+    category: config
+    dps:
+      - id: 12
+        type: boolean
+        name: button
+        optional: true
+  - entity: sensor
+    name: Balance Energy
+    class: energy
+    category: diagnostic
+    dps:
+      - id: 13
+        type: integer
+        name: sensor
+        unit: kWh
+        optional: true
+        mapping:
+          - scale: 100
+  - entity: number
+    name: Charge Energy
+    icon: "mdi:battery-charging"
+    category: config
+    dps:
+      - id: 14
+        type: integer
+        name: value
+        unit: kWh
+        range:
+          min: 0
+          max: 999999
+        optional: true
+        mapping:
+          - scale: 100
+  - entity: sensor
+    name: Breaker ID
+    icon: "mdi:identifier"
+    category: diagnostic
+    dps:
+      - id: 19
+        type: string
+        name: sensor
+        optional: true
+  - entity: number
+    name: Overvoltage Threshold
+    icon: "mdi:flash-alert"
+    category: config
+    dps:
+      - id: 101
+        type: integer
+        name: value
+        unit: V
+        range:
+          min: 230
+          max: 300
+        optional: true
+  - entity: number
+    name: Undervoltage Threshold
+    icon: "mdi:flash-outline"
+    category: config
+    dps:
+      - id: 102
+        type: integer
+        name: value
+        unit: V
+        range:
+          min: 80
+          max: 210
+        optional: true
+  - entity: number
+    name: Overcurrent Threshold
+    icon: "mdi:current-ac"
+    category: config
+    dps:
+      - id: 103
+        type: integer
+        name: value
+        unit: A
+        range:
+          min: 1
+          max: 100
+        optional: true
+  - entity: number
+    name: Leakage Current Threshold
+    icon: "mdi:lightning-bolt-circle"
+    category: config
+    dps:
+      - id: 104
+        type: integer
+        name: value
+        unit: mA
+        range:
+          min: 10
+          max: 1000
+        optional: true
+  - entity: switch
+    name: Mute Alarm
+    icon: "mdi:volume-off"
+    category: config
+    dps:
+      - id: 105
+        type: boolean
+        name: switch
+        optional: true
+  - entity: switch
+    name: Test Trip
+    icon: "mdi:test-tube"
+    category: config
+    dps:
+      - id: 106
+        type: boolean
+        name: switch
+        optional: true
+  - entity: sensor
+    name: Phase A Temperature
+    class: temperature
+    category: diagnostic
+    dps:
+      - id: 107
+        type: integer
+        name: sensor
+        unit: C
+        class: measurement
+        optional: true
+        mapping:
+          - scale: 10
+  - entity: sensor
+    name: Phase B Temperature
+    class: temperature
+    category: diagnostic
+    dps:
+      - id: 108
+        type: integer
+        name: sensor
+        unit: C
+        class: measurement
+        optional: true
+        mapping:
+          - scale: 10
+  - entity: sensor
+    name: Phase C Temperature
+    class: temperature
+    category: diagnostic
+    dps:
+      - id: 109
+        type: integer
+        name: sensor
+        unit: C
+        class: measurement
+        optional: true
+        mapping:
+          - scale: 10
+  - entity: number
+    name: Alarm Temperature Threshold
+    icon: "mdi:thermometer-alert"
+    category: config
+    dps:
+      - id: 110
+        type: integer
+        name: value
+        unit: C
+        range:
+          min: 40
+          max: 100
+        optional: true
+  - entity: number
+    name: Trip Temperature Threshold
+    icon: "mdi:thermometer-off"
+    category: config
+    dps:
+      - id: 111
+        type: integer
+        name: value
+        unit: C
+        range:
+          min: 45
+          max: 120
+        optional: true
+  - entity: button
+    name: Clear Total Energy
+    icon: "mdi:delete-sweep"
+    category: config
+    dps:
+      - id: 112
+        type: boolean
+        name: button
+        optional: true

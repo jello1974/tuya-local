@@ -95,7 +95,8 @@
                     "host": "Adresă IP sau hostname",
                     "local_key": "Cheie locală",
                     "protocol_version": "Versiunea protocolului (încercați auto dacă nu este cunoscută)",
-                    "poll_only": "Doar interogare (încercați dacă dispozitivul nu funcționează complet)"
+                    "poll_only": "Doar interogare (încercați dacă dispozitivul nu funcționează complet)",
+		    "keep_last_state": "Pastreaza ultima valoare cunoscuta (pentru dispozitive pe baterii)"
                 }
             }
         },

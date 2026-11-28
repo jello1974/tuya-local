@@ -15,11 +15,13 @@ from homeassistant.const import (
     EVENT_HOMEASSISTANT_STOP,
 )
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.storage import Store
 
 from .const import (
     API_PROTOCOL_VERSIONS,
     CONF_DEVICE_CID,
     CONF_DEVICE_ID,
+    CONF_KEEP_LAST_STATE,
     CONF_LOCAL_KEY,
     CONF_MANUFACTURER,
     CONF_MODEL,
@@ -60,6 +62,7 @@ class TuyaLocalDevice(object):
         poll_only=False,
         manufacturer=None,
         model=None,
+        keep_last_state=False,
     ):
         """
         Represents a Tuya-based device.
@@ -75,6 +78,9 @@ class TuyaLocalDevice(object):
             poll_only (bool): True if the device should be polled only.
             manufacturer (str | None): The device manufacturer, if known.
             model (str | None): The device model, if known.
+            keep_last_state (bool): True to keep the last known state when the
+                device goes offline (for battery powered devices that sleep),
+                and to restore it across Home Assistant restarts.
         """
         self._name = name
         self._manufacturer = manufacturer
@@ -144,6 +150,16 @@ class TuyaLocalDevice(object):
         self._protocol_configured = protocol_version
         self._poll_only = poll_only
         self._temporary_poll = False
+
+        # Keep the last known state when the device goes offline, and persist
+        # it to disk so it survives Home Assistant restarts.  Must be set
+        # before the first call to _reset_cached_state.
+        self._keep_last_state = keep_last_state
+        self._store = None
+        if keep_last_state and name != "Test":
+            store_key = f"{DOMAIN}_state_{dev_id}" + (f"_{dev_cid}" if dev_cid else "")
+            self._store = Store(hass, 1, store_key)
+
         self._reset_cached_state()
 
         self._hass = hass
@@ -195,6 +211,23 @@ class TuyaLocalDevice(object):
         """Return True if the device has returned some state."""
         cached = self._get_cached_state()
         return len(cached) > 1 or cached.get("updated_at", 0) > 0
+
+    def _data_to_store(self):
+        """Return the data to persist to disk."""
+        dps = {k: v for k, v in self._cached_state.items() if k != "updated_at"}
+        return {"dps": dps, "updated_at": self._cached_state.get("updated_at", 0)}
+
+    async def async_restore_state(self):
+        """Restore the last known state from disk, if enabled and nothing cached."""
+        if not self._store or self.has_returned_state:
+            return
+        data = await self._store.async_load()
+        if data and data.get("dps"):
+            self._cached_state = {
+                **data["dps"],
+                "updated_at": data.get("updated_at") or time(),
+            }
+            _LOGGER.debug("%s restored last known state", self.name)
 
     @callback
     def actually_start(self, event=None):
@@ -271,6 +304,10 @@ class TuyaLocalDevice(object):
                     full_poll = poll.pop("full_poll", False)
                     self._cached_state = self._cached_state | poll
                     self._cached_state["updated_at"] = time()
+                    if self._store:
+                        # Persist last known state (debounced) so it survives
+                        # Home Assistant restarts.
+                        self._store.async_delay_save(self._data_to_store, 30)
                     self._remove_properties_from_pending_updates(poll)
 
                     for entity in self._children:
@@ -311,7 +348,7 @@ class TuyaLocalDevice(object):
             self._api.set_socketPersistent(False)
             if self._api.parent:
                 self._api.parent.set_socketPersistent(False)
-            self._reset_cached_state()
+            self._reset_cached_state(keep_state=True)
 
     @property
     def should_poll(self):
@@ -556,7 +593,18 @@ class TuyaLocalDevice(object):
         """
         self._cached_state[dps_id] = value
 
-    def _reset_cached_state(self):
+    def _reset_cached_state(self, keep_state=False):
+        if (
+            keep_state
+            and self._keep_last_state
+            and self._cached_state.get("updated_at", 0) > 0
+        ):
+            # Device is probably asleep: keep the last known dps so entities
+            # stay available, reset only the transient connection state.
+            self._pending_updates = {}
+            self._last_connection = 0
+            self._last_full_poll = 0
+            return
         self._cached_state = {"updated_at": 0}
         self._pending_updates = {}
         self._last_connection = 0
@@ -720,7 +768,7 @@ class TuyaLocalDevice(object):
                     self._api.parent.set_socketPersistent(False)
 
                 if i + 1 == connections:
-                    self._reset_cached_state()
+                    self._reset_cached_state(keep_state=True)
                     self._api_working_protocol_failures += 1
                     if (
                         self._api_working_protocol_failures
@@ -856,6 +904,7 @@ def setup_device(hass: HomeAssistant, config: dict):
         config[CONF_POLL_ONLY],
         manufacturer=config.get(CONF_MANUFACTURER),
         model=config.get(CONF_MODEL),
+        keep_last_state=config.get(CONF_KEEP_LAST_STATE, False),
     )
     hass.data[DOMAIN][get_device_id(config)] = {
         "device": device,

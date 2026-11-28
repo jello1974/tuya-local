@@ -1,0 +1,142 @@
+name: Tellur WiFi PD Wall Plug
+products:
+  - id: tellur_wifi_pd_wall_plug
+    manufacturer: Tellur
+    model: WiFi PD Wall Plug
+entities:
+  - entity: switch
+    icon: "mdi:power-socket-eu"
+    name: Plug
+    dps:
+      - id: 1
+        type: boolean
+        name: switch
+  - entity: number
+    translation_key: timer
+    category: config
+    dps:
+      - id: 9
+        type: integer
+        name: value
+        unit: min
+        range:
+          min: 0
+          max: 86400
+        optional: true
+        mapping:
+          - scale: 60
+            step: 60
+  - entity: sensor
+    class: energy
+    dps:
+      - id: 17
+        type: integer
+        name: sensor
+        unit: kWh
+        class: total_increasing
+        mapping:
+          - scale: 100
+  - entity: sensor
+    class: current
+    category: diagnostic
+    dps:
+      - id: 18
+        type: integer
+        name: sensor
+        unit: A
+        class: measurement
+        mapping:
+          - scale: 1000
+  - entity: sensor
+    class: power
+    category: diagnostic
+    dps:
+      - id: 19
+        type: integer
+        name: sensor
+        unit: W
+        class: measurement
+        mapping:
+          - scale: 10
+  - entity: sensor
+    class: voltage
+    category: diagnostic
+    dps:
+      - id: 20
+        type: integer
+        name: sensor
+        unit: V
+        class: measurement
+        mapping:
+          - scale: 10
+  - entity: sensor
+    name: Fault
+    icon: "mdi:alert-circle-outline"
+    category: diagnostic
+    dps:
+      - id: 26
+        type: bitfield
+        name: sensor
+        optional: true
+  - entity: select
+    translation_key: initial_state
+    category: config
+    dps:
+      - id: 38
+        type: string
+        name: option
+        optional: true
+        mapping:
+          - dps_val: "off"
+            value: "off"
+          - dps_val: "on"
+            value: "on"
+          - dps_val: memory
+            value: memory
+  - entity: select
+    translation_key: light_mode
+    category: config
+    dps:
+      - id: 39
+        type: string
+        name: option
+        optional: true
+        mapping:
+          - dps_val: relay
+            value: state
+          - dps_val: pos
+            value: locator
+          - dps_val: none
+            value: "off"
+  - entity: switch
+    translation_key: child_lock
+    category: config
+    dps:
+      - id: 40
+        type: boolean
+        name: switch
+        optional: true
+  - entity: sensor
+    name: Cycle Time
+    category: diagnostic
+    dps:
+      - id: 41
+        type: string
+        name: sensor
+        optional: true
+  - entity: sensor
+    name: Random Time
+    category: diagnostic
+    dps:
+      - id: 42
+        type: string
+        name: sensor
+        optional: true
+  - entity: sensor
+    name: Switch Inching
+    category: diagnostic
+    dps:
+      - id: 43
+        type: string
+        name: sensor
+        optional: true

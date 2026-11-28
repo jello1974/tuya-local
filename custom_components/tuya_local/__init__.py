@@ -1042,6 +1042,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
     config = {**entry.data, **entry.options, "name": entry.title}
     try:
         device = await hass.async_add_executor_job(setup_device, hass, config)
+        await device.async_restore_state()
         await device.async_refresh()
 
     except Exception as e:

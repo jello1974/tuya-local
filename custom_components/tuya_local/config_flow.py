@@ -29,6 +29,7 @@ from .const import (
     API_PROTOCOL_VERSIONS,
     CONF_DEVICE_CID,
     CONF_DEVICE_ID,
+    CONF_KEEP_LAST_STATE,
     CONF_LOCAL_KEY,
     CONF_MANUFACTURER,
     CONF_MODEL,
@@ -644,6 +645,10 @@ class OptionsFlowHandler(OptionsFlow):
             ): vol.In(["auto"] + [str(v) for v in API_PROTOCOL_VERSIONS]),
             vol.Required(
                 CONF_POLL_ONLY, default=config.get(CONF_POLL_ONLY, False)
+            ): bool,
+            vol.Required(
+                CONF_KEEP_LAST_STATE,
+                default=config.get(CONF_KEEP_LAST_STATE, False),
             ): bool,
         }
         cfg = await self.hass.async_add_executor_job(

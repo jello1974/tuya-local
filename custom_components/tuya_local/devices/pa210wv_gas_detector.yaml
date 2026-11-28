@@ -1,0 +1,45 @@
+name: Gas detector
+products:
+  - id: sclatjo1jqscmwwe
+    manufacturer: Tuya
+    model: PA-210WV
+entities:
+  - entity: binary_sensor
+    class: gas
+    dps:
+      - id: 1
+        type: string
+        name: sensor
+        mapping:
+          - dps_val: alarm
+            value: true
+          - value: false
+  - entity: sensor
+    name: Gas concentration
+    class: measurement
+    dps:
+      - id: 2
+        type: integer
+        name: sensor
+        class: measurement
+        # unit: "%"  # de confirmat
+  - entity: binary_sensor
+    class: problem
+    category: diagnostic
+    dps:
+      - id: 11
+        type: bitfield
+        name: sensor
+        optional: true
+        mapping:
+          - dps_val: 0
+            value: false
+          - value: true
+  - entity: switch
+    name: Alarm mute
+    category: config
+    dps:
+      - id: 16
+        type: boolean
+        name: switch
+        optional: true
